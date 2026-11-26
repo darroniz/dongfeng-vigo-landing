@@ -29,6 +29,7 @@
   <link rel="preload" as="image" href="assets/hero-vigo.webp">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="agenda.css">
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -469,6 +470,13 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
 
+
+      <!-- Agenda directa (26-nov): dos vías. «Que me llamen» = formulario de siempre (gateway); «Elegir día y hora» = reserva del Apps Script de test drive, como en Magic Days. -->
+      <div class="agenda-tabs" role="group" aria-label="¿Cómo quieres tu prueba?">
+        <button type="button" class="agenda-tab" data-agenda="llamada" aria-pressed="true"><strong>Que me llamen</strong><span>Os dejo mis datos</span></button>
+        <button type="button" class="agenda-tab" data-agenda="reserva" aria-pressed="false"><strong>Elegir día y hora</strong><span>Reservo ya mi prueba</span></button>
+      </div>
+
       <div class="modal__body" data-view="form">
         <p class="eyebrow">Prueba de conducción</p>
         <h3 id="modal-title" class="modal__title">Agenda tu <em>prueba</em></h3>
@@ -534,9 +542,160 @@
           <p class="success__sub">El concesionario Dongfeng que has elegido te llamará para agendar tu prueba del Dongfeng VIGO. Sin compromiso.</p>
         </div>
       </div>
+
+      <div class="agenda-view" id="agendaView">
+        <p class="eyebrow">Prueba de conducción</p>
+        <h3 class="modal__title">Reserva tu <em>prueba</em></h3>
+        <p class="modal__sub">Elige concesionario, día y hora para probar el Dongfeng VIGO. Gratis y sin compromiso.</p>
+        <div class="dff" id="dff">
+          <p class="dff-demo" id="dff-demo" hidden>Modo demostración: la disponibilidad es simulada y no se envía ninguna reserva.</p>
+          <form id="dff-form" novalidate>
+            <fieldset>
+              <legend>Tus datos</legend>
+              <div class="dff-campo">
+                <label for="dff-nombre">Nombre y apellidos</label>
+                <input id="dff-nombre" type="text" autocomplete="name" maxlength="80" required aria-describedby="dff-err-nombre">
+                <p class="dff-err" id="dff-err-nombre"></p>
+              </div>
+              <div class="dff-fila2">
+                <div class="dff-campo">
+                  <label for="dff-telefono">Teléfono</label>
+                  <input id="dff-telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="600 000 000" required aria-describedby="dff-err-telefono">
+                  <p class="dff-err" id="dff-err-telefono"></p>
+                </div>
+                <div class="dff-campo">
+                  <label for="dff-email">Email</label>
+                  <input id="dff-email" type="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.com" required aria-describedby="dff-err-email">
+                  <p class="dff-err" id="dff-err-email"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Concesionario y modelo</legend>
+              <div class="dff-campo">
+                <label for="dff-concesionario">Concesionario</label>
+                <select id="dff-concesionario" required aria-describedby="dff-err-concesionario">
+                  <option value="">Selecciona un concesionario</option>
+                </select>
+                <p class="dff-err" id="dff-err-concesionario"></p>
+              </div>
+              <div class="dff-campo">
+                <label for="dff-modelo">Modelo</label>
+                <select id="dff-modelo" required aria-describedby="dff-err-modelo">
+                  <option value="">Selecciona un modelo</option>
+                </select>
+                <p class="dff-err" id="dff-err-modelo"></p>
+              </div>
+            </fieldset>
+
+            <fieldset id="dff-bloque-franja" hidden>
+              <legend>¿Cuándo te llamamos?</legend>
+              <div class="dff-campo">
+                <label for="dff-franja" class="dff-sr">Mejor momento para llamarte</label>
+                <select id="dff-franja">
+                  <option value="">Cuando sea</option>
+                  <option value="manana">Por la mañana</option>
+                  <option value="tarde">Por la tarde</option>
+                </select>
+              </div>
+            </fieldset>
+
+            <fieldset id="dff-bloque-cita">
+              <legend>Día y hora</legend>
+              <div class="dff-aviso" id="dff-estado" aria-live="polite">Selecciona un concesionario para ver los huecos disponibles.</div>
+              <div id="dff-cita" hidden>
+                <div class="dff-dias" id="dff-dias" role="group" aria-label="Días con disponibilidad"></div>
+                <p class="dff-titulo-dia" id="dff-titulo-dia"></p>
+                <div class="dff-horas" id="dff-horas" role="group" aria-label="Horas disponibles"></div>
+              </div>
+              <p class="dff-err" id="dff-err-cita" role="alert"></p>
+            </fieldset>
+
+            <fieldset>
+              <legend class="dff-sr">Privacidad</legend>
+              <div class="dff-check">
+                <input type="checkbox" id="dff-privacidad" required aria-describedby="dff-err-privacidad">
+                <label for="dff-privacidad">He leído y acepto la <a id="dff-link-privacidad" href="#" target="_blank" rel="noopener">política de privacidad</a>.</label>
+              </div>
+              <p class="dff-err" id="dff-err-privacidad"></p>
+              <div class="dff-check" id="dff-bloque-comercial" hidden>
+                <input type="checkbox" id="dff-comercial">
+                <label for="dff-comercial">Quiero recibir novedades y ofertas de Dongfeng (opcional).</label>
+              </div>
+              <p class="dff-legal" id="dff-legal"></p>
+            </fieldset>
+
+            <div class="dff-hp" aria-hidden="true">
+              <label for="dff-web">No rellenes este campo</label>
+              <input id="dff-web" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <p class="dff-err dff-general" id="dff-err-general" role="alert"></p>
+            <button class="btn btn--primary dff-enviar" id="dff-enviar" type="submit">Reservar test drive</button>
+            <p class="dff-resumen" id="dff-resumen"></p>
+          </form>
+
+          <section class="dff-ok" id="dff-ok" hidden tabindex="-1" aria-live="polite">
+            <div class="dff-ok-hero" id="dff-ok-hero">
+              <img id="dff-ok-img" alt="">
+              <span class="dff-sello"><span aria-hidden="true">✓</span> Reserva confirmada</span>
+            </div>
+            <h3 class="h-md" id="dff-ok-titulo">¡Te esperamos!</h3>
+            <p class="dff-ok-modelo" id="dff-ok-modelo"></p>
+            <div class="dff-tarjetas" id="dff-ok-tarjetas"></div>
+            <div class="dff-acciones">
+              <a class="btn btn--primary" id="dff-ok-agenda" target="_blank" rel="noopener">Añadir a mi calendario</a>
+              <a class="btn btn--ghost" id="dff-ok-mapa" target="_blank" rel="noopener">Cómo llegar</a>
+            </div>
+            <div class="dff-catalogo" id="dff-ok-catalogo" hidden>
+              <div>
+                <strong id="dff-ok-catalogo-titulo">Catálogo</strong>
+                <span>Descubre todos los detalles, el equipamiento y los acabados antes de tu prueba.</span>
+              </div>
+              <a class="btn btn--ghost" id="dff-ok-catalogo-enlace" target="_blank" rel="noopener">Ver catálogo (PDF)</a>
+            </div>
+            <div class="dff-nota">
+              <strong>Antes de venir</strong>
+              <ul id="dff-ok-nota"></ul>
+            </div>
+            <button type="button" class="dff-enlace" id="dff-otra">Hacer otra reserva</button>
+          </section>
+
+          <section class="dff-ok" id="dff-ok-llamada" hidden tabindex="-1" aria-live="polite">
+            <span class="dff-sello dff-sello--suelto"><span aria-hidden="true">✓</span> Solicitud recibida</span>
+            <h3 class="h-md" id="dff-ll-titulo">¡Gracias!</h3>
+            <p class="dff-ll-texto" id="dff-ll-texto"></p>
+            <div class="dff-tarjetas" id="dff-ll-tarjetas"></div>
+            <button type="button" class="dff-enlace" id="dff-ll-volver">Volver al formulario</button>
+          </section>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="script.js" defer></script>
+  <script>
+    window.DFF_ENDPOINT = "https://script.google.com/macros/s/AKfycbxM80tO62p3YaXukwyRmLZia9tl1GC_YedfIfWZEmVw-yGmt2DOCQw8G9HnF7sA6S9Q/exec";
+    window.DFF_FECHAS = { desde: "0000-00-00", hasta: "9999-99-99", texto: "" };
+    window.DFF_FORM_NAME = "test_drive_vigo";
+    window.DFF_MODELO = "VIGO";
+    (function () {
+      var content = document.querySelector('#modal .modal__content');
+      function tab(modo) {
+        content.classList.toggle('is-agenda', modo === 'reserva');
+        document.querySelectorAll('.agenda-tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.agenda === modo)); });
+        content.scrollTop = 0;
+      }
+      document.querySelectorAll('.agenda-tab').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.agenda); }); });
+      window.DFF_ON_LLAMADA = function () { tab('llamada'); };
+      document.querySelectorAll('[data-close-modal]').forEach(function (b) { b.addEventListener('click', function () { tab('llamada'); }); });
+      // Enlace directo a la reserva: ?agenda=1 o #reservar abre el modal en «Elegir día y hora».
+      if (/[?&]agenda=1\b/.test(location.search) || location.hash === '#reservar') {
+        window.addEventListener('load', function () { var b = document.querySelector('[data-open-modal]'); if (b) b.click(); tab('reserva'); });
+      }
+    })();
+  </script>
+  <script src="agenda.js" defer></script>
 </body>
 </html>
